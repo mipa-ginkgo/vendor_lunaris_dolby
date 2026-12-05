@@ -34,10 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
+import org.lunaris.dolby.ui.theme.DolbyMotion
+import org.lunaris.dolby.ui.theme.surfaceBright
 import org.lunaris.dolby.utils.*
 import kotlin.math.absoluteValue
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileCarousel(
     currentProfile: Int,
@@ -71,11 +73,10 @@ fun ProfileCarousel(
     
     val initialPage = profileValues.indexOfFirst { it.toInt() == currentProfile }.coerceAtLeast(0)
     val pagerState = rememberPagerState(
-        initialPage = initialPage,
-        pageCount = { profiles.size }
+        initialPage = initialPage
     )
     
-    var lastPage by remember { mutableIntStateOf(initialPage) }
+    var lastPage by remember { mutableStateOf(initialPage) }
     
     LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage != lastPage) {
@@ -109,6 +110,7 @@ fun ProfileCarousel(
             )
             
             HorizontalPager(
+                pageCount = profiles.size,
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -167,7 +169,7 @@ fun ProfileCarousel(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileCard(
     profile: String,
@@ -221,7 +223,7 @@ private fun ProfileCard(
             ) {
                 val iconScale by animateFloatAsState(
                     targetValue = if (isSelected) 1f else 0.85f,
-                    animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+                    animationSpec = DolbyMotion.slowSpatialSpec(),
                     label = "icon_scale"
                 )
                 

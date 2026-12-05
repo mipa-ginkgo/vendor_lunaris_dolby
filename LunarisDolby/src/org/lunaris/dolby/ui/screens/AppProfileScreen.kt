@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,9 +31,11 @@ import org.lunaris.dolby.R
 import org.lunaris.dolby.data.AppInfo
 import org.lunaris.dolby.domain.models.AppProfileUiState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
+import org.lunaris.dolby.ui.theme.surfaceBright
+import org.lunaris.dolby.ui.theme.surfaceContainer
 import org.lunaris.dolby.ui.viewmodel.AppProfileViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppProfileScreen(
     viewModel: AppProfileViewModel,
@@ -58,7 +59,7 @@ fun AppProfileScreen(
                 navigationIcon = {
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
+                            Icons.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
@@ -148,13 +149,11 @@ fun AppProfileScreen(
                                     ) 
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                colors = TextFieldDefaults.textFieldColors(
+                                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
                                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                                     unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                                    textColor = MaterialTheme.colorScheme.onSurface
                                 ),
                                 singleLine = true
                             )
@@ -267,6 +266,7 @@ fun AppProfileScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppProfileItem(
     app: AppInfo,
@@ -386,7 +386,7 @@ private fun AppProfileItem(
                             expanded = false
                         }
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Divider(color = MaterialTheme.colorScheme.outlineVariant)
                     profiles.forEachIndexed { index, profileName ->
                         val profileValue = profileValues[index].toInt()
                         DropdownMenuItem(

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.lunaris.dolby.domain.models.BandGain
+import org.lunaris.dolby.ui.theme.surfaceContainerHighest
 import kotlin.math.abs
 
 @Composable

@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.autoeq.*
 import org.lunaris.dolby.ui.components.*
+import org.lunaris.dolby.ui.theme.surfaceBright
+import org.lunaris.dolby.ui.theme.surfaceContainer
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
 import org.lunaris.dolby.domain.models.*
 import org.lunaris.dolby.utils.*
@@ -55,7 +57,7 @@ enum class EqualizerViewMode {
     SLIDERS
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
 fun ModernEqualizerScreen(
     viewModel: EqualizerViewModel,
@@ -230,6 +232,7 @@ fun ModernEqualizerScreen(
     }
 }
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 private fun ModernEqualizerContent(
     state: EqualizerUiState.Success,
@@ -363,7 +366,7 @@ private fun ModernEqualizerContent(
         AnimatedContent(
             targetState = viewMode,
             transitionSpec = {
-                fadeIn(animationSpec = tween(300)) togetherWith
+                fadeIn(animationSpec = tween(300)) with
                 fadeOut(animationSpec = tween(300))
             },
             label = "equalizer_view_transition"
@@ -606,6 +609,7 @@ private fun getFrequencyRange(bandMode: BandMode): String {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ViewModeTile(
     title: String,
@@ -750,6 +754,7 @@ private fun BandModeSelector(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BandModeTile(
     mode: BandMode,
@@ -956,10 +961,10 @@ fun ModernEqualizerBand(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    var sliderValue by remember(gain) { mutableFloatStateOf(gain / 10f) }
+    var sliderValue by remember(gain) { mutableStateOf(gain / 10f) }
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    var lastHapticValue by remember { mutableIntStateOf((gain / 10f).toInt()) }
+    var lastHapticValue by remember { mutableStateOf((gain / 10f).toInt()) }
 
     Column(
         modifier = modifier
@@ -1125,6 +1130,7 @@ private fun FrequencyResponseCurve(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SavePresetDialog(
     onSave: (String) -> String?,
@@ -1169,12 +1175,11 @@ private fun SavePresetDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
+                    colors = TextFieldDefaults.outlinedTextFieldColors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         errorBorderColor = MaterialTheme.colorScheme.error,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        textColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 if (errorMessage != null) {
@@ -1272,9 +1277,8 @@ private fun AutoEqSelectionDialog(
                             }
                         },
                         singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
+                        colors = TextFieldDefaults.textFieldColors(
+                            containerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent
                         ),
@@ -1304,7 +1308,7 @@ private fun AutoEqSelectionDialog(
                                 Icon(Icons.Default.CheckCircle, contentDescription = stringResource(R.string.dolby_autoeq_active), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        Divider(modifier = Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
 

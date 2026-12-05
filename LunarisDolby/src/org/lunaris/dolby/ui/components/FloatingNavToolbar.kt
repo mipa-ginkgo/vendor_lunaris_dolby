@@ -8,6 +8,7 @@ package org.lunaris.dolby.ui.components
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -23,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
+import org.lunaris.dolby.ui.theme.DolbyMotion
 import org.lunaris.dolby.utils.*
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingNavToolbar(
     currentRoute: String,
@@ -48,17 +49,12 @@ fun FloatingNavToolbar(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        HorizontalFloatingToolbar(
-            expanded = true,
-            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
-                toolbarContainerColor = containerColor,
-                toolbarContentColor = onContainerColor
-            ),
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = containerColor,
+            contentColor = onContainerColor,
             modifier = Modifier
-                .padding(
-                    top = FloatingToolbarDefaults.ScreenOffset,
-                    bottom = FloatingToolbarDefaults.ScreenOffset
-                )
+                .padding(top = 16.dp, bottom = 16.dp)
                 .shadow(
                     elevation = 16.dp,
                     shape = MaterialTheme.shapes.extraLarge,
@@ -66,59 +62,65 @@ fun FloatingNavToolbar(
                     spotColor = Color.Black.copy(alpha = 0.5f)
                 )
         ) {
-            NavToolbarItem(
-                icon = Icons.Default.Home,
-                label = stringResource(R.string.home),
-                selected = isHomeSelected,
-                primaryColor = primaryColor,
-                onPrimaryColor = onPrimaryColor,
-                containerColor = containerColor,
-                onContainerColor = onContainerColor,
-                onClick = {
-                    scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NavToolbarItem(
+                    icon = Icons.Default.Home,
+                    label = stringResource(R.string.home),
+                    selected = isHomeSelected,
+                    primaryColor = primaryColor,
+                    onPrimaryColor = onPrimaryColor,
+                    containerColor = containerColor,
+                    onContainerColor = onContainerColor,
+                    onClick = {
+                        scope.launch {
+                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                        }
+                        onNavigate("settings")
                     }
-                    onNavigate("settings")
-                }
-            )
-            
-            NavToolbarItem(
-                icon = Icons.Default.GraphicEq,
-                label = stringResource(R.string.equalizer),
-                selected = isEqualizerSelected,
-                isEqualizer = true,
-                primaryColor = primaryColor,
-                onPrimaryColor = onPrimaryColor,
-                containerColor = containerColor,
-                onContainerColor = onContainerColor,
-                onClick = {
-                    scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                )
+                
+                NavToolbarItem(
+                    icon = Icons.Default.GraphicEq,
+                    label = stringResource(R.string.equalizer),
+                    selected = isEqualizerSelected,
+                    isEqualizer = true,
+                    primaryColor = primaryColor,
+                    onPrimaryColor = onPrimaryColor,
+                    containerColor = containerColor,
+                    onContainerColor = onContainerColor,
+                    onClick = {
+                        scope.launch {
+                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                        }
+                        onNavigate("equalizer")
                     }
-                    onNavigate("equalizer")
-                }
-            )
-            
-            NavToolbarItem(
-                icon = Icons.Default.Settings,
-                label = stringResource(R.string.advanced),
-                selected = isAdvancedSelected,
-                primaryColor = primaryColor,
-                onPrimaryColor = onPrimaryColor,
-                containerColor = containerColor,
-                onContainerColor = onContainerColor,
-                onClick = {
-                    scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                )
+                
+                NavToolbarItem(
+                    icon = Icons.Default.Settings,
+                    label = stringResource(R.string.advanced),
+                    selected = isAdvancedSelected,
+                    primaryColor = primaryColor,
+                    onPrimaryColor = onPrimaryColor,
+                    containerColor = containerColor,
+                    onContainerColor = onContainerColor,
+                    onClick = {
+                        scope.launch {
+                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                        }
+                        onNavigate("advanced")
                     }
-                    onNavigate("advanced")
-                }
-            )
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NavToolbarItem(
     icon: ImageVector,
@@ -134,32 +136,25 @@ private fun NavToolbarItem(
 ) {
     val currentSelectionKey = remember(selected) { selected }
     
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        colors = ToggleButtonDefaults.toggleButtonColors(
-            containerColor = containerColor,
-            contentColor = onContainerColor,
-            checkedContainerColor = primaryColor,
-            checkedContentColor = onPrimaryColor
-        ),
-        shapes = ToggleButtonDefaults.shapes(
-            androidx.compose.foundation.shape.CircleShape,
-            androidx.compose.foundation.shape.CircleShape,
-            androidx.compose.foundation.shape.CircleShape
-        ),
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) primaryColor else containerColor,
+        contentColor = if (selected) onPrimaryColor else onContainerColor,
         modifier = modifier.height(56.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.animateContentSize(
-                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
-            )
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .animateContentSize(
+                    animationSpec = DolbyMotion.defaultSpatialSpec()
+                )
         ) {
             key(currentSelectionKey) {
                 Crossfade(
                     targetState = isEqualizer,
-                    animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                    animationSpec = DolbyMotion.slowEffectsSpec(),
                     label = "icon_transition_$label"
                 ) { isEq ->
                     if (isEq) {
@@ -180,16 +175,16 @@ private fun NavToolbarItem(
             AnimatedVisibility(
                 visible = selected,
                 enter = expandHorizontally(
-                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    animationSpec = DolbyMotion.defaultSpatialSpec(),
                     expandFrom = Alignment.Start
                 ) + fadeIn(
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+                    animationSpec = DolbyMotion.defaultEffectsSpec()
                 ),
                 exit = shrinkHorizontally(
-                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    animationSpec = DolbyMotion.defaultSpatialSpec(),
                     shrinkTowards = Alignment.Start
                 ) + fadeOut(
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+                    animationSpec = DolbyMotion.defaultEffectsSpec()
                 ),
                 label = "text_visibility_$label"
             ) {

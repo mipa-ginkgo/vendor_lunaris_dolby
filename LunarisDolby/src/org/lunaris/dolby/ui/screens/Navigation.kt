@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.ui.components.FloatingNavToolbar
+import org.lunaris.dolby.ui.theme.surfaceContainer
 import org.lunaris.dolby.ui.viewmodel.AppProfileViewModel
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
@@ -51,8 +52,7 @@ fun MainPagerScreen(
     navController: NavController
 ) {
     val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { 3 }
+        initialPage = 0
     )
     val coroutineScope = rememberCoroutineScope()
 
@@ -71,6 +71,7 @@ fun MainPagerScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         HorizontalPager(
+            pageCount = 3,
             state = pagerState,
             modifier = Modifier.fillMaxSize()
         ) { page ->

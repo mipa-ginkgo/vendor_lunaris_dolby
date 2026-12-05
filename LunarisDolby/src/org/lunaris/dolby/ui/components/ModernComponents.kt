@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.ProfileSettings
+import org.lunaris.dolby.ui.theme.DolbyMotion
+import org.lunaris.dolby.ui.theme.surfaceBright
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
 import org.lunaris.dolby.utils.*
 
@@ -81,7 +83,6 @@ fun Modifier.squishable(
         }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DolbyMainCard(
     enabled: Boolean,
@@ -156,7 +157,7 @@ fun DolbyMainCard(
                         thumbContent = {
                             Crossfade(
                                 targetState = enabled,
-                                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                                animationSpec = DolbyMotion.slowEffectsSpec(),
                                 label = "switch_icon"
                             ) { isChecked ->
                                 if (isChecked) {
@@ -244,7 +245,6 @@ fun ModernSettingsCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ModernSettingSwitch(
     title: String,
@@ -316,7 +316,7 @@ fun ModernSettingSwitch(
                 thumbContent = {
                     Crossfade(
                         targetState = checked,
-                        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                        animationSpec = DolbyMotion.slowEffectsSpec(),
                         label = "switch_icon"
                     ) { isChecked ->
                         if (isChecked) {
@@ -351,7 +351,7 @@ fun ModernSettingSlider(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    var lastHapticValue by remember { mutableIntStateOf(value) }
+    var lastHapticValue by remember { mutableStateOf(value) }
     
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -406,6 +406,7 @@ fun ModernSettingSlider(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModernSettingSelector(
     title: String,
@@ -577,6 +578,7 @@ fun ModernIeqSelector(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun IeqTile(
     entry: String,

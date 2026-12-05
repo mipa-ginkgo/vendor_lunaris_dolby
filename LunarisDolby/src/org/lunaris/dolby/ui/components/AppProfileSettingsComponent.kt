@@ -25,9 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.lunaris.dolby.R
 import org.lunaris.dolby.service.AppProfileMonitorService
+import org.lunaris.dolby.ui.theme.DolbyMotion
+import org.lunaris.dolby.ui.theme.surfaceBright
 import org.lunaris.dolby.DolbyConstants
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppProfileSettingsCard(
     onManageClick: () -> Unit,
@@ -128,7 +129,7 @@ fun AppProfileSettingsCard(
                     thumbContent = {
                         Crossfade(
                             targetState = isEnabled,
-                            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                            animationSpec = DolbyMotion.slowEffectsSpec(),
                             label = "switch_icon"
                         ) { isChecked ->
                             if (isChecked) {
@@ -201,7 +202,7 @@ fun AppProfileSettingsCard(
                             thumbContent = {
                                 Crossfade(
                                     targetState = headphoneOnlyMode,
-                                    animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                                    animationSpec = DolbyMotion.slowEffectsSpec(),
                                     label = "headphone_switch_icon"
                                 ) { isChecked ->
                                     if (isChecked) {
@@ -245,7 +246,7 @@ fun AppProfileSettingsCard(
                             thumbContent = {
                                 Crossfade(
                                     targetState = showToasts,
-                                    animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                                    animationSpec = DolbyMotion.slowEffectsSpec(),
                                     label = "toast_switch_icon"
                                 ) { isChecked ->
                                     if (isChecked) {
@@ -270,7 +271,7 @@ fun AppProfileSettingsCard(
             
             Spacer(modifier = Modifier.height(12.dp))
 
-            HorizontalDivider(
+            Divider(
                 modifier = Modifier.padding(vertical = 4.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
@@ -329,7 +330,7 @@ fun AppProfileSettingsCard(
                     thumbContent = {
                         Crossfade(
                             targetState = isDeviceStateMemoryEnabled,
-                            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                            animationSpec = DolbyMotion.slowEffectsSpec(),
                             label = "device_memory_switch_icon"
                         ) { isChecked ->
                             if (isChecked) {
