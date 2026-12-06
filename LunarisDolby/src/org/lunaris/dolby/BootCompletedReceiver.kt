@@ -24,7 +24,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_BOOT_COMPLETED -> {
                 try {
-                    val repository = DolbyRepository(context)
+                    val repository = DolbyRepository.getInstance(context)
                     
                     DolbyEffectService.start(context)
                     

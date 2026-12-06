@@ -19,9 +19,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class DolbyRepository(private val context: Context) : AutoCloseable {
+class DolbyRepository private constructor(private val context: Context) : AutoCloseable {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
+    private val effectLock = Any()
     private var dolbyEffect = createDolbyEffect()
     
     private val defaultPrefs = context.getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
@@ -51,20 +52,26 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     private fun checkEffect() {
-        if (isReleased) {
-            DolbyConstants.dlog(TAG, "Repository released, skipping effect check")
-            return
-        }
-        
-        try {
-            if (!dolbyEffect.hasControl()) {
-                DolbyConstants.dlog(TAG, "Lost audio effect control, recreating")
-                dolbyEffect.release()
-                dolbyEffect = createDolbyEffect()
-                restoreSavedProfileIfNeeded()
+        synchronized(effectLock) {
+            if (isReleased) {
+                DolbyConstants.dlog(TAG, "Repository released, skipping effect check")
+                return
             }
-        } catch (e: Exception) {
-            DolbyConstants.dlog(TAG, "Error checking effect: ${e.message}")
+
+            try {
+                if (!dolbyEffect.hasControl()) {
+                    DolbyConstants.dlog(TAG, "Lost audio effect control, recreating")
+                    dolbyEffect.release()
+                    dolbyEffect = createDolbyEffect()
+                    val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
+                    dolbyEffect.dsOn = enabled
+                    if (enabled) {
+                        restoreSavedProfileIfNeeded()
+                    }
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error checking effect: ${e.message}")
+            }
         }
     }
 
@@ -121,11 +128,18 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun applySavedState() {
-    checkEffect()
-        val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
-        dolbyEffect.dsOn = enabled
-        if (enabled) {
-            restoreSavedProfileIfNeeded()
+        synchronized(effectLock) {
+            if (isReleased) return
+            try {
+                checkEffect()
+                val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
+                dolbyEffect.dsOn = enabled
+                if (enabled) {
+                    restoreSavedProfileIfNeeded()
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error applying saved state: ${e.message}")
+            }
         }
     }
 
@@ -188,6 +202,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 DolbyConstants.dlog(TAG, "WARNING: Profile may not have been saved correctly!")
             }
             restoreProfilePreset(profile)
+            applyProfileSettings(profile)
             _currentProfile.value = profile
             DolbyConstants.dlog(TAG, "Profile set to: $profile")
         } catch (e: Exception) {
@@ -906,12 +921,21 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
     
     override fun close() {
-        release()
+        // Shared process-wide singleton keeps the persistent effect handle alive.
     }
 
     companion object {
         private const val TAG = "DolbyRepository"
         private const val EFFECT_PRIORITY = 100
+
+        @Volatile
+        private var instance: DolbyRepository? = null
+
+        fun getInstance(context: Context): DolbyRepository {
+            return instance ?: synchronized(this) {
+                instance ?: DolbyRepository(context.applicationContext).also { instance = it }
+            }
+        }
         
         private const val BASS_GAIN_MULTIPLIER = 1.4f
         private const val MID_GAIN_MULTIPLIER = 1.3f

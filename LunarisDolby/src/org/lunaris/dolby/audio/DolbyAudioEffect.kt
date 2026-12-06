@@ -11,14 +11,18 @@ import org.lunaris.dolby.DolbyConstants.DsParam
 import java.util.UUID
 
 class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
-    EFFECT_TYPE_NULL, EFFECT_TYPE_DAP, priority, audioSession
+    EFFECT_TYPE_NULL, resolveDapUuid(), priority, audioSession
 ) {
 
     var dsOn: Boolean
         get() = getIntParam(EFFECT_PARAM_ENABLE) == 1
         set(value) {
             setIntParam(EFFECT_PARAM_ENABLE, if (value) 1 else 0)
-            enabled = value
+            val status = setEnabled(value)
+            if (status != SUCCESS) {
+                DolbyConstants.dlog(TAG, "setEnabled($value) failed with status=$status")
+                checkStatus(status)
+            }
         }
 
     var profile: Int
@@ -85,7 +89,21 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
 
     companion object {
         private const val TAG = "DolbyAudioEffect"
-        private val EFFECT_TYPE_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
+        private val EFFECT_TYPE_DAP_PROXY = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
+        private val EFFECT_TYPE_DAP_SW = UUID.fromString("6ab06da4-c516-4611-8166-452799218539")
+
+        // Prefer proxy UUID when available; fall back to SW DAP when QDSP offload is unsupported.
+        private fun resolveDapUuid(): UUID {
+            val effects = runCatching { AudioEffect.queryEffects() }.getOrNull()
+                ?: return EFFECT_TYPE_DAP_PROXY
+            if (effects.any { it.uuid == EFFECT_TYPE_DAP_PROXY }) {
+                return EFFECT_TYPE_DAP_PROXY
+            }
+            if (effects.any { it.uuid == EFFECT_TYPE_DAP_SW }) {
+                return EFFECT_TYPE_DAP_SW
+            }
+            return EFFECT_TYPE_DAP_PROXY
+        }
 
         private const val EFFECT_PARAM_ENABLE = 0
         private const val EFFECT_PARAM_CPDP_VALUES = 5
