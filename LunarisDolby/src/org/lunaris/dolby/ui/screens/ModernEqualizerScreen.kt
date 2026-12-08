@@ -1322,7 +1322,7 @@ private fun AutoEqSelectionDialog(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(filteredList, key = { it.id }) { entry ->
+                        itemsIndexed(filteredList, key = { index, entry -> "${entry.id}_$index" }) { _, entry ->
                             val isSelected = entry.id == activeAutoEqId
 
                             Surface(
